@@ -6,21 +6,15 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -32,49 +26,107 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             DinnerPickerTheme {
-                 DinnerPickerHomeScreen()
+                DinnerPickerHome()
             }
         }
     }
 }
 
 @Composable
-fun DinnerPickerHomeScreen() {
+fun DinnerPickerHome() {
+    var inputText by remember { mutableStateOf("") }                 // ← Fixed
+    val dinnerOptions = remember { mutableStateListOf("Pizza", "Burger", "Sushi", "Tacos") }
+    var pickedDinner by remember { mutableStateOf("Click the button!") } // ← Fixed
+
     Column(
-        modifier = Modifier.fillMaxSize().padding(32.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(16.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
+        // Logo + Title
         Image(
-            painter = painterResource(id = R.drawable.burger),
-            contentDescription = "DinnerPicker Logo",
-            modifier = Modifier.size(180.dp)
+            painter = painterResource(R.drawable.burger),
+            contentDescription = "Logo",
+            modifier = Modifier.size(120.dp)
         )
+        Text("DinnerPicker", fontSize = 36.sp, fontWeight = FontWeight.Bold)
+        Spacer(Modifier.height(8.dp))
+        Text("Can't decide? Let me help!", fontSize = 18.sp)
+        Spacer(Modifier.height(32.dp))
 
-        Spacer(modifier = Modifier.height(40.dp))
+        // Input + Add button
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            OutlinedTextField(
+                value = inputText,
+                onValueChange = { inputText = it },
+                label = { Text("Add dinner idea") },
+                modifier = Modifier.weight(1f)
+            )
+            Spacer(Modifier.width(8.dp))
+            Button(
+                onClick = {
+                    if (inputText.isNotBlank()) {
+                        dinnerOptions.add(inputText.trim())
+                        inputText = ""
+                    }
+                }
+            ) {
+                Text("Add")
+            }
+        }
 
-// App name
-        Text(
-            text = "DinnerPicker",
-            fontSize = 42.sp,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.primary
-        )
+        Spacer(Modifier.height(24.dp))
 
-        Spacer(modifier = Modifier.height(16.dp))
+        // Big Pick button
+        Button(
+            onClick = {
+                if (dinnerOptions.isNotEmpty()) {
+                    pickedDinner = dinnerOptions.random()
+                }
+            },
+            modifier = Modifier
+                .fillMaxWidth(0.8f)
+                .height(70.dp)
+        ) {
+            Text("Pick Dinner!", fontSize = 24.sp)
+        }
 
-        Text(
-            text = "Let’s find something delicious!",
-            fontSize = 18.sp,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
+        Spacer(Modifier.height(24.dp))
+
+        // Result card
+        Card(
+            modifier = Modifier.fillMaxWidth(0.9f),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
+        ) {
+            Text(
+                text = pickedDinner,
+                fontSize = 32.sp,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.padding(32.dp),
+                textAlign = TextAlign.Center
+            )
+        }
+
+        Spacer(Modifier.height(24.dp))
+
+        // List of options
+        Text("Your options (${dinnerOptions.size}):", fontWeight = FontWeight.Medium)
+        LazyColumn {
+            items(dinnerOptions) { option ->
+                Text("• $option", fontSize = 18.sp, modifier = Modifier.padding(4.dp))
+            }
+        }
     }
 }
 
 @Preview(showBackground = true)
 @Composable
-fun PreviewHomeScreen() {
+fun PreviewApp() {
     DinnerPickerTheme {
-        DinnerPickerHomeScreen()
+        DinnerPickerHome()
     }
 }
