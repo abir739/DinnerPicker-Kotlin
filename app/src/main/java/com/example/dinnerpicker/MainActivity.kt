@@ -19,6 +19,12 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.dinnerpicker.ui.theme.DinnerPickerTheme
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.time.delay
+import nl.dionsegijn.konfetti.compose.KonfettiView
+import nl.dionsegijn.konfetti.core.*
+import nl.dionsegijn.konfetti.core.emitter.Emitter
+import java.util.concurrent.TimeUnit
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -34,9 +40,10 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 fun DinnerPickerHome() {
-    var inputText by remember { mutableStateOf("") }                 // ← Fixed
+    var inputText by remember { mutableStateOf("") }
     val dinnerOptions = remember { mutableStateListOf("Pizza", "Burger", "Sushi", "Tacos") }
-    var pickedDinner by remember { mutableStateOf("Click the button!") } // ← Fixed
+    var pickedDinner by remember { mutableStateOf("Click the button!") }
+    var showConfetti by remember { mutableStateOf(false) }
 
     Column(
         modifier = Modifier
@@ -44,7 +51,7 @@ fun DinnerPickerHome() {
             .padding(16.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        // Logo + Title
+
         Image(
             painter = painterResource(R.drawable.burger),
             contentDescription = "Logo",
@@ -55,7 +62,6 @@ fun DinnerPickerHome() {
         Text("Can't decide? Let me help!", fontSize = 18.sp)
         Spacer(Modifier.height(32.dp))
 
-        // Input + Add button
         Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.fillMaxWidth()
@@ -81,18 +87,46 @@ fun DinnerPickerHome() {
 
         Spacer(Modifier.height(24.dp))
 
-        // Big Pick button
-        Button(
-            onClick = {
-                if (dinnerOptions.isNotEmpty()) {
-                    pickedDinner = dinnerOptions.random()
+        Box(modifier = Modifier.fillMaxWidth(0.8f)) {
+            Button(
+                onClick = {
+                    if (dinnerOptions.isNotEmpty()) {
+                        pickedDinner = dinnerOptions.random()
+                        showConfetti = true
+                    }
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(70.dp)
+            ) {
+                Text("Pick Dinner!", fontSize = 24.sp)
+            }
+
+            if (showConfetti) {
+                KonfettiView(
+                    modifier = Modifier.matchParentSize(),
+                    parties = listOf(
+                        Party(
+                            speed = 30f,
+                            maxSpeed = 30f,
+                            damping = 0.9f,
+                            spread = 360,
+                            colors = listOf(0xfce18a, 0xff726d, 0xf4306d, 0xb48def),
+                            position = Position.Relative(0.5, 0.3),
+                            emitter = Emitter(duration = 100, TimeUnit.MILLISECONDS).max(100),
+                            timeToLive = 3000L
+                        )
+                    )
+                )
+
+                // Auto-hide confetti after a delay
+                LaunchedEffect(showConfetti) {
+                    if (showConfetti) {
+                        delay(3000L) // 3 seconds
+                        showConfetti = false
+                    }
                 }
-            },
-            modifier = Modifier
-                .fillMaxWidth(0.8f)
-                .height(70.dp)
-        ) {
-            Text("Pick Dinner!", fontSize = 24.sp)
+            }
         }
 
         Spacer(Modifier.height(24.dp))
